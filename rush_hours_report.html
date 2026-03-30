@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rush Hours - Raport z premiery | Cooking Wars</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --card: #1a1d27;
+    --border: #2a2d3a;
+    --text: #e0e0e6;
+    --muted: #8b8fa3;
+    --accent: #6c5ce7;
+    --accent2: #00cec9;
+    --green: #00b894;
+    --orange: #fdcb6e;
+    --red: #e17055;
+    --blue: #74b9ff;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    padding: 2rem;
+  }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  header {
+    text-align: center;
+    margin-bottom: 3rem;
+    padding: 2.5rem 2rem;
+    background: linear-gradient(135deg, #1a1d27 0%, #2d1f4e 100%);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+
+  header .tag {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 1rem;
+  }
+
+  header h1 {
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+    background: linear-gradient(90deg, #6c5ce7, #00cec9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  header .subtitle {
+    color: var(--muted);
+    font-size: 1rem;
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  h2 .icon { font-size: 1.2rem; }
+
+  .section { margin-bottom: 2.5rem; }
+
+  /* KPI cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2.5rem;
+  }
+
+  .kpi {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    text-align: center;
+  }
+
+  .kpi .value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent2);
+    line-height: 1.2;
+  }
+
+  .kpi .label {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 0.25rem;
+  }
+
+  .kpi.highlight .value { color: var(--green); }
+  .kpi.warn .value { color: var(--orange); }
+  .kpi.danger .value { color: var(--red); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+
+  th {
+    background: rgba(108, 92, 231, 0.15);
+    font-weight: 600;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    padding: 0.75rem 1rem;
+    text-align: left;
+  }
+
+  td {
+    padding: 0.65rem 1rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+
+  tr:hover td { background: rgba(108, 92, 231, 0.05); }
+
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* Bar chart */
+  .bar-chart { margin: 1rem 0; }
+
+  .bar-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 0.35rem;
+    font-size: 0.85rem;
+  }
+
+  .bar-label {
+    width: 70px;
+    text-align: right;
+    padding-right: 0.75rem;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    flex-shrink: 0;
+  }
+
+  .bar-track {
+    flex: 1;
+    height: 24px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 4px;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    padding-left: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #fff;
+    min-width: 2.5rem;
+    transition: width 0.6s ease;
+  }
+
+  .bar-val {
+    margin-left: 0.75rem;
+    color: var(--muted);
+    font-size: 0.8rem;
+    flex-shrink: 0;
+    width: 80px;
+  }
+
+  /* Chat bubbles */
+  .chat-timeline { display: flex; flex-direction: column; gap: 0.75rem; }
+
+  .chat-msg {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.25rem;
+    max-width: 85%;
+  }
+
+  .chat-meta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    margin-bottom: 0.4rem;
+    font-size: 0.8rem;
+  }
+
+  .chat-player { font-weight: 600; color: var(--accent); }
+  .chat-guild { color: var(--accent2); }
+  .chat-time { color: var(--muted); margin-left: auto; }
+  .chat-text { font-size: 0.95rem; line-height: 1.5; }
+  .chat-likes { color: var(--orange); font-size: 0.8rem; margin-top: 0.3rem; }
+
+  /* Insights */
+  .insights {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1rem;
+  }
+
+  .insight {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.25rem;
+    border-left: 3px solid var(--accent);
+  }
+
+  .insight.positive { border-left-color: var(--green); }
+  .insight.neutral { border-left-color: var(--blue); }
+  .insight.warning { border-left-color: var(--orange); }
+
+  .insight .insight-title {
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .insight .insight-body {
+    font-size: 0.85rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--border);
+  }
+
+  /* Engagement donut */
+  .engagement-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    align-items: start;
+  }
+
+  @media (max-width: 700px) {
+    .engagement-grid { grid-template-columns: 1fr; }
+    body { padding: 1rem; }
+    header h1 { font-size: 1.6rem; }
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  .hours-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 100px;
+    padding: 0.5rem 0;
+  }
+
+  .hour-bar {
+    flex: 1;
+    background: var(--accent);
+    border-radius: 2px 2px 0 0;
+    min-width: 4px;
+    position: relative;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+  }
+
+  .hour-bar.peak { opacity: 1; background: var(--accent2); }
+
+  .hours-labels {
+    display: flex;
+    gap: 2px;
+    font-size: 0.65rem;
+    color: var(--muted);
+  }
+
+  .hours-labels span { flex: 1; text-align: center; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<header>
+  <div class="tag">Cooking Wars</div>
+  <h1>Rush Hours - Raport z premiery</h1>
+  <div class="subtitle">Minigra uruchomiona 27.03.2026 &middot; Dane z 27-30 marca &middot; Czaty gildyjne + analityka gameplay</div>
+</header>
+
+<!-- KPI -->
+<div class="kpi-grid">
+  <div class="kpi">
+    <div class="value">1 200</div>
+    <div class="label">Unikalnych graczy</div>
+  </div>
+  <div class="kpi">
+    <div class="value">3 691</div>
+    <div class="label">Rozegranych gier</div>
+  </div>
+  <div class="kpi highlight">
+    <div class="value">~22%</div>
+    <div class="label">Penetracja DAU</div>
+  </div>
+  <div class="kpi highlight">
+    <div class="value">97.3%</div>
+    <div class="label">Completion rate</div>
+  </div>
+  <div class="kpi warn">
+    <div class="value">28.3%</div>
+    <div class="label">D1 retention</div>
+  </div>
+  <div class="kpi">
+    <div class="value">3.1</div>
+    <div class="label">Gier na gracza</div>
+  </div>
+</div>
+
+<!-- Day by day -->
+<div class="section">
+  <h2><span class="icon">&#x1F4C8;</span> Aktywnosc dzien po dniu</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Dzien</th>
+        <th class="num">DAU gry</th>
+        <th class="num">Graczy minigry</th>
+        <th class="num">Penetracja</th>
+        <th class="num">Sesje</th>
+        <th class="num">Completion</th>
+        <th class="num">Avg score</th>
+        <th class="num">% max score</th>
+        <th class="num">Buff %</th>
+        <th class="num">Buff czas</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>27.03</td>
+        <td class="num">2 312</td>
+        <td class="num">466</td>
+        <td class="num">20.2%</td>
+        <td class="num">1 149</td>
+        <td class="num">97.7%</td>
+        <td class="num">217.7</td>
+        <td class="num">75.5%</td>
+        <td class="num">10.7%</td>
+        <td class="num">21.3s</td>
+      </tr>
+      <tr>
+        <td>28.03</td>
+        <td class="num">2 212</td>
+        <td class="num">554</td>
+        <td class="num" style="color:var(--green)">25.0%</td>
+        <td class="num">1 325</td>
+        <td class="num">97.1%</td>
+        <td class="num">226.6</td>
+        <td class="num">78.5%</td>
+        <td class="num">11.1%</td>
+        <td class="num">22.2s</td>
+      </tr>
+      <tr>
+        <td>29.03</td>
+        <td class="num">2 213</td>
+        <td class="num">473</td>
+        <td class="num">21.4%</td>
+        <td class="num">1 117</td>
+        <td class="num">97.3%</td>
+        <td class="num">213.4</td>
+        <td class="num" style="color:var(--green)">80.0%</td>
+        <td class="num">11.4%</td>
+        <td class="num">22.7s</td>
+      </tr>
+      <tr style="color:var(--muted)">
+        <td>30.03 *</td>
+        <td class="num">785</td>
+        <td class="num">98</td>
+        <td class="num">12.5%</td>
+        <td class="num">203</td>
+        <td class="num">95.6%</td>
+        <td class="num">193.7</td>
+        <td class="num">79.1%</td>
+        <td class="num">11.3%</td>
+        <td class="num">22.6s</td>
+      </tr>
+    </tbody>
+  </table>
+  <div style="font-size:0.8rem; color:var(--muted)">* 30.03 &mdash; dzien w trakcie, dane niepelne</div>
+</div>
+
+<!-- Score distribution -->
+<div class="section">
+  <h2><span class="icon">&#x1F3AF;</span> Rozklad wynikow (% max score)</h2>
+  <div class="bar-chart">
+    <div class="bar-row">
+      <div class="bar-label">0-10%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:13.7%;background:var(--red)">4.1%</div></div>
+      <div class="bar-val">150 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">10-20%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:1.3%;background:var(--red)"></div></div>
+      <div class="bar-val">14 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">20-30%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:3%;background:var(--orange)"></div></div>
+      <div class="bar-val">35 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">30-40%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:4%;background:var(--orange)"></div></div>
+      <div class="bar-val">43 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">40-50%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:5.7%;background:var(--orange)"></div></div>
+      <div class="bar-val">64 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">50-60%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:9.7%;background:var(--blue)"></div></div>
+      <div class="bar-val">108 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">60-70%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:25%;background:var(--blue)">7.5%</div></div>
+      <div class="bar-val">277 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">70-80%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:76.7%;background:var(--accent)">23.0%</div></div>
+      <div class="bar-val">849 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">80-90%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--accent2)">29.9%</div></div>
+      <div class="bar-val">1 105 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">90-100%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:63.3%;background:var(--green)">19.0%</div></div>
+      <div class="bar-val">701 gier</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">100%</div>
+      <div class="bar-track"><div class="bar-fill" style="width:31%;background:var(--green)">9.3%</div></div>
+      <div class="bar-val">345 gier</div>
+    </div>
+  </div>
+  <div style="font-size:0.85rem; color:var(--muted); margin-top:0.5rem">
+    Zdrowa krzywa &mdash; glowny peak w przedziale 70-90%, gracze ucza sie z dnia na dzien (75.5% &rarr; 80.0%).
+    Bucket 0-10% (150 gier) to prawdopodobnie gry porzucone zaraz po starcie.
+  </div>
+</div>
+
+<!-- Engagement -->
+<div class="section">
+  <h2><span class="icon">&#x1F525;</span> Zaangazowanie graczy</h2>
+  <div class="engagement-grid">
+    <table>
+      <thead>
+        <tr><th>Liczba gier</th><th class="num">Graczy</th><th class="num">%</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1 raz</td><td class="num">525</td><td class="num" style="color:var(--orange)">43.8%</td></tr>
+        <tr><td>2 razy</td><td class="num">334</td><td class="num">27.8%</td></tr>
+        <tr><td>3 razy</td><td class="num">134</td><td class="num">11.2%</td></tr>
+        <tr><td>4-5 razy</td><td class="num">81</td><td class="num">6.8%</td></tr>
+        <tr><td>6-9 razy</td><td class="num">58</td><td class="num">4.8%</td></tr>
+        <tr><td>10-19 razy</td><td class="num">48</td><td class="num">4.0%</td></tr>
+        <tr><td>20-49 razy</td><td class="num">17</td><td class="num">1.4%</td></tr>
+        <tr style="color:var(--accent2)"><td>50+ razy</td><td class="num">3</td><td class="num">0.3%</td></tr>
+      </tbody>
+    </table>
+    <div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem">
+        <div style="font-weight:600;margin-bottom:0.75rem">Retencja D1</div>
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+          <div>
+            <div style="font-size:2.2rem;font-weight:700;color:var(--orange)">28.3%</div>
+            <div style="font-size:0.8rem;color:var(--muted)">128 z 452 graczy z dnia premiery wrocilo 28.03</div>
+          </div>
+        </div>
+        <div style="font-weight:600;margin-bottom:0.75rem;margin-top:1rem">Hardcore segment</div>
+        <div style="font-size:0.85rem;color:var(--muted);line-height:1.6">
+          <strong style="color:var(--accent2)">68 graczy</strong> zagralo 10+ razy<br>
+          <strong style="color:var(--accent2)">3 graczy</strong> zagralo 50+ razy<br>
+          Rekord: <strong style="color:var(--accent2)">115 gier</strong> przez jednego gracza
+        </div>
+      </div>
+      <div style="background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.25rem;margin-top:1rem">
+        <div style="font-weight:600;margin-bottom:0.5rem">Peak hours (UTC)</div>
+        <div class="hours-chart">
+          <div class="hour-bar" style="height:35%"></div>
+          <div class="hour-bar" style="height:44%"></div>
+          <div class="hour-bar" style="height:53%"></div>
+          <div class="hour-bar" style="height:60%"></div>
+          <div class="hour-bar" style="height:53%"></div>
+          <div class="hour-bar" style="height:44%"></div>
+          <div class="hour-bar" style="height:27%"></div>
+          <div class="hour-bar" style="height:81%"></div>
+          <div class="hour-bar" style="height:67%"></div>
+          <div class="hour-bar" style="height:82%"></div>
+          <div class="hour-bar" style="height:66%"></div>
+          <div class="hour-bar peak" style="height:88%"></div>
+          <div class="hour-bar peak" style="height:65%"></div>
+          <div class="hour-bar peak" style="height:89%"></div>
+          <div class="hour-bar peak" style="height:77%"></div>
+          <div class="hour-bar peak" style="height:86%"></div>
+          <div class="hour-bar peak" style="height:100%"></div>
+          <div class="hour-bar peak" style="height:98%"></div>
+          <div class="hour-bar peak" style="height:85%"></div>
+          <div class="hour-bar peak" style="height:85%"></div>
+          <div class="hour-bar peak" style="height:78%"></div>
+          <div class="hour-bar" style="height:60%"></div>
+          <div class="hour-bar" style="height:57%"></div>
+          <div class="hour-bar" style="height:48%"></div>
+        </div>
+        <div class="hours-labels">
+          <span>0</span><span></span><span></span><span></span><span></span><span></span>
+          <span>6</span><span></span><span></span><span></span><span></span><span></span>
+          <span>12</span><span></span><span></span><span></span><span></span><span></span>
+          <span>18</span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+        <div style="font-size:0.8rem;color:var(--muted);margin-top:0.5rem">Szczyt: 13:00-20:00 UTC &middot; Min: 06:00 UTC</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Chat opinions -->
+<div class="section">
+  <h2><span class="icon">&#x1F4AC;</span> Opinie z czatow gildyjnych</h2>
+  <div style="font-size:0.9rem;color:var(--muted);margin-bottom:1rem">
+    6 wiadomosci w 3 gildiach od 4 graczy &middot; Sentyment: neutralno-pozytywny &middot; Brak negatywnych opinii
+  </div>
+
+  <div class="chat-timeline">
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">SHILOVA</span>
+        <span class="chat-guild">DoubleDutch!</span>
+        <span class="chat-time">27.03 07:15</span>
+      </div>
+      <div class="chat-text">Good morning. Do you guys have rush hour in the restaurant yet? Nu kids account has a new game there..</div>
+    </div>
+
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">Shiloh!</span>
+        <span class="chat-guild">DoubleDutch2!</span>
+        <span class="chat-time">27.03 08:14</span>
+      </div>
+      <div class="chat-text">Do you have rush hour if you go to your restaurant? A minigame</div>
+    </div>
+
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">SHILOVA</span>
+        <span class="chat-guild">DoubleDutch!</span>
+        <span class="chat-time">27.03 12:52</span>
+      </div>
+      <div class="chat-text">LAST MESSAGE, check the restaurant. Check which one the costumers want. Do the minigame die free and get a bonus and some small coins</div>
+    </div>
+
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">Dynamo</span>
+        <span class="chat-guild">Stir Fry Crazy</span>
+        <span class="chat-time">27.03 17:40</span>
+      </div>
+      <div class="chat-text">Use the rush hour event to get a boost on whatever you are cooking</div>
+      <div class="chat-likes">&#9829; 1 like</div>
+    </div>
+
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">Monsta-Eggroll</span>
+        <span class="chat-guild">Stir Fry Crazy</span>
+        <span class="chat-time">27.03 21:25</span>
+      </div>
+      <div class="chat-text">Rush hour?</div>
+    </div>
+
+    <div class="chat-msg">
+      <div class="chat-meta">
+        <span class="chat-player">Dynamo</span>
+        <span class="chat-guild">Stir Fry Crazy</span>
+        <span class="chat-time">27.03 22:48</span>
+      </div>
+      <div class="chat-text">Go in your restaurant, upper left corner should be a mini game</div>
+    </div>
+  </div>
+
+  <div style="font-size:0.85rem;color:var(--muted);margin-top:1rem;line-height:1.6">
+    Po 27.03 dyskusja o Rush Hours w czatach gildyjnych calkowicie ucichla. Czat typu RushEventBattle jest pusty &mdash; brak wiadomosci w trakcie rozgrywki.
+  </div>
+</div>
+
+<!-- Insights -->
+<div class="section">
+  <h2><span class="icon">&#x1F4A1;</span> Kluczowe wnioski</h2>
+  <div class="insights">
+    <div class="insight positive">
+      <div class="insight-title">Penetracja 20-25% DAU</div>
+      <div class="insight-body">Co 4-5 aktywny gracz przetestowal nowa minigre. Drugi dzien (28.03) osiagnal najlepsza penetracje 25%, co sugeruje efekt word-of-mouth.</div>
+    </div>
+    <div class="insight positive">
+      <div class="insight-title">Completion rate ~97%</div>
+      <div class="insight-body">Prawie nikt nie porzuca gry w trakcie. UX jest czytelny, gracze rozumieja co robic. Tylko 4.1% gier konczy sie wynikiem &lt;10% max score.</div>
+    </div>
+    <div class="insight positive">
+      <div class="insight-title">Gracze sie ucza</div>
+      <div class="insight-body">Sredni % max score rosnie z dnia na dzien: 75.5% &rarr; 78.5% &rarr; 80.0%. Krzywa trudnosci jest dobrze dobrana &mdash; wyzwanie, ale nie frustracja.</div>
+    </div>
+    <div class="insight warning">
+      <div class="insight-title">43.8% gra tylko raz</div>
+      <div class="insight-body">Prawie polowa graczy to "one and done". Moze brakowac zachety do powrotu &mdash; nagroda (buff ~11% na ~22s) moze byc postrzegana jako zbyt slaba.</div>
+    </div>
+    <div class="insight warning">
+      <div class="insight-title">D1 retention 28.3%</div>
+      <div class="insight-body">Mniej niz 1/3 graczy z dnia premiery wrocila nastepnego dnia. Dla nowego feature to umiarkowany wynik &mdash; warto obserwowac trend.</div>
+    </div>
+    <div class="insight neutral">
+      <div class="insight-title">Niska widocznosc w czatach</div>
+      <div class="insight-body">Tylko 6 wiadomosci w 3 gildiach. Brak negatywnych opinii, ale tez brak entuzjazmu. Gracze glownie pomagaja sobie wzajemnie znalezc feature.</div>
+    </div>
+    <div class="insight neutral">
+      <div class="insight-title">Hardcore segment istnieje</div>
+      <div class="insight-body">68 graczy zagralo 10+ razy, 3 osoby 50+ razy, rekord to 115 gier. Mechanika ma potencjal na zaangazowanie, ale wymaga silniejszego loop'a nagrod.</div>
+    </div>
+    <div class="insight warning">
+      <div class="insight-title">Slaba nagroda za minigre</div>
+      <div class="insight-body">Buff ~11% na ~22 sekundy to skromna nagroda. Czaty potwierdzaja &mdash; gracze pisza o "small coins". Wzmocnienie nagrody mogloby poprawic retencje.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Rush Hours Launch Report &middot; Cooking Wars &middot; Dane: 27-30.03.2026 &middot; Wygenerowano automatycznie
+</div>
+
+</div>
+</body>
+</html>
